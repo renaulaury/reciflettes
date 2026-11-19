@@ -12,7 +12,7 @@ export default function ShoppingList() {
 
   const { start, end } = getWeekBounds()
 
-  // planningId → nom de la recette, pour afficher la provenance de chaque ligne
+  // planningId : nom de la recette
   const recipeNames = new Map(plannedRecipes.map((recipe) => [recipe.id, recipe.name]))
 
   // Tabl filtré pour groupé ingr
