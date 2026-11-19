@@ -1,16 +1,59 @@
-# React + Vite
+# README pas vide
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Reciflettes** : une appli React pour chercher des recettes, planifier ses repas et générer la liste de courses de la semaine.
 
-Currently, two official plugins are available:
+Les recettes viennent de l'API gratuite [TheMealDB](https://www.themealdb.com/api.php).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Fonctionnalités
 
-## React Compiler
+- **Accueil** (`/`) : recherche de recettes par nom (avec debounce) ou navigation par catégorie.
+- **Fiche recette** (`/recette/:id`) : ingrédients, instructions, et bouton pour planifier le repas.
+- **Planning** (`/planning`) : calendrier mensuel/hebdo (FullCalendar).
+  - clic sur un jour → planifier un repas
+  - clic sur un repas → détail + suppression
+  - glisser-déposer → changement de date
+- **Liste de courses** (`/courses`) : ingrédients des repas de la semaine en cours, groupés par jour.
+  - quantité, unité et date modifiables, suppression ligne par ligne
+  - les mesures TheMealDB (« 1 1/2 cups », « 200g », « ½ »…) sont découpées en quantité + unité
+- **Synchro planning ↔ courses** : déplacer un repas déplace ses ingrédients, le supprimer les retire de la liste.
+- Données sauvegardées dans le `localStorage` (rien à configurer, pas de compte).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Stack
 
-## Expanding the Oxlint configuration
+| Rôle | Outil |
+| --- | --- |
+| UI | React 19 |
+| Build / dev server | Vite |
+| Routing | React Router |
+| Appels API + cache | TanStack Query (+ devtools en dev) |
+| État global persistant | Zustand (`persist` + `devtools`, pattern slices) |
+| Calendrier | FullCalendar v7 (chargé en lazy) |
+| Dates | Temporal (polyfill) |
+| Lint | Oxlint |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Installation
+
+Prérequis : Node.js récent (Vite 8).
+
+```bash
+npm install
+npm run dev       # serveur de dev
+npm run build     # build de prod dans dist/
+npm run preview   # sert le build
+npm run lint      # oxlint
+```
+
+## Structure
+
+```
+src/
+├── api/mealdb.js     # URLs TheMealDB, clés de cache et queryOptions TanStack
+├── components/       # Header, cartes/grille de recettes, recherche, modale, formulaire de planning
+├── hooks/            # useDebounce, useToggle
+├── pages/            # Home, RecipeDetail, Planning, ShoppingList, NotFound
+├── store/            # store Zustand : slices plannedRecipes + ingredients
+├── utils/            # dates, ids, parsing des mesures
+├── constants.js      # types de repas
+├── App.jsx           # routes
+└── main.jsx          # BrowserRouter + QueryClientProvider
+```
