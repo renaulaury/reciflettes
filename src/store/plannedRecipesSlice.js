@@ -3,10 +3,8 @@ import { buildIngredients } from './ingredientsSlice.js'
 
 // recettes planifiées
 export const createPlannedRecipesSlice = (set) => ({
-  plannedRecipes: [],
-  // Action appelée à la validation de la modale : ajoute la recette au planning
-  // ET ses ingr à la liste de courses dans UN SEUL set → une seule mise à jour du store
-  // (un seul re-render des composants abonnés, une seule entrée dans Redux DevTools, état jamais à moitié à jour).
+  plannedRecipes: [],  
+  // Validation modale : recette + ingr en 1 seul set (1 re-render, 1 entrée DevTools)
   planRecipe: ({ mealId, name, date, meal, ingredients }) => {
     const planningId = createId() // id partagé : relie les ingr à leur repas planifié
 
@@ -18,15 +16,18 @@ export const createPlannedRecipesSlice = (set) => ({
     return planningId
   },
 
-  // Déplacement d'un repas dans le calendrier 
+  // Déplacement d'un repas dans le calendrier (+ date des ingr liés (planningId), qtés gardées)
   updatePlannedRecipeDate: (id, date) =>
     set((state) => ({
       plannedRecipes: state.plannedRecipes.map((recipe) => (recipe.id === id ? { ...recipe, date } : recipe)),
+      ingredients: state.ingredients.map((item) => (item.planningId === id ? { ...item, date } : item)),
     }), false, 'plannedRecipes/updatePlannedRecipeDate'),
 
   // Del planification.
+  // + del ingr liés (planningId)
   removePlannedRecipe: (id) =>
     set((state) => ({
       plannedRecipes: state.plannedRecipes.filter((recipe) => recipe.id !== id),
+      ingredients: state.ingredients.filter((item) => item.planningId !== id),
     }), false, 'plannedRecipes/removePlannedRecipe'),
 })
