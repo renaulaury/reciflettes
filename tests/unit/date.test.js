@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getWeekBounds } from '../../src/utils/date.js'
+import { getWeekBounds, toISODate } from '../../src/utils/date.js'
 
 // new Date(année, mois 0-indexé, jour) : 10 = novembre, 11 = décembre
 describe('getWeekBounds', () => {
@@ -22,5 +22,11 @@ describe('getWeekBounds', () => {
 
   it('sem à cheval sur 2 années', () => {
     expect(getWeekBounds(new Date(2026, 11, 31))).toEqual({ start: '2026-12-28', end: '2027-01-03' })
+  })
+})
+
+describe('toISODate', () => {
+  it('ajoute un 0 devant le mois et le jour', () => {
+    expect(toISODate(new Date(2026, 0, 5))).toBe('2026-01-05')
   })
 })
