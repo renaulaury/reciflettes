@@ -57,3 +57,4 @@ src/
 ├── App.jsx           # routes
 └── main.jsx          # BrowserRouter + QueryClientProvider
 ```
+
