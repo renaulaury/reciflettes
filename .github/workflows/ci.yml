@@ -2,9 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main, develop]
+    branches: ['**']
 
 jobs:
   test:
@@ -18,3 +16,15 @@ jobs:
       - run: npx vitest run
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
+
+  pr:
+    needs: test
+    if: github.ref_name != 'main' && github.ref_name != 'develop'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ github.ref_name }}
+    steps:
+      - run: gh pr view "$BRANCH" --repo "$GITHUB_REPOSITORY" || gh pr create --repo "$GITHUB_REPOSITORY" --base develop --head "$BRANCH" --title "$BRANCH" --body "Tests OK"
